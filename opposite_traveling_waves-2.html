@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opposite-Traveling Sinusoidal Waves</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.55;
+    }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .analysis {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+      color: #e2e8f0;
+    }
+    .analysis p {
+      margin: 0 0 12px 0;
+    }
+    .analysis ul {
+      margin: 0 0 12px 0;
+      padding-left: 20px;
+    }
+    .analysis li {
+      margin-bottom: 10px;
+    }
+    .analysis li:last-child {
+      margin-bottom: 0;
+    }
+    .analysis p:last-child {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .math-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: rgba(51, 65, 85, 0.45);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #f8fafc;
+    }
+    .math-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      margin: 6px 0;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 6px 6px 0;
+      display: inline-block;
+    }
+    .math-block.amber {
+      border-left-color: var(--amber);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    label span.val {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: #334155;
+    }
+    button.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .plot-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .plot-card:last-child {
+      margin-bottom: 0;
+    }
+    .plot-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .eq-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .eq-top {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .eq-bottom {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .phase-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .phase-readout strong {
+      color: var(--emerald);
+    }
+    canvas {
+      width: 100%;
+      height: 195px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Traveling Sinusoidal Waves: Phase Argument &amp; Direction</h1>
+      <div class="subtitle">Constant phase &phi; = k(x &mp; ut) determines wave propagation</div>
+    </header>
+
+    <section class="analysis">
+      <p>
+        The direction a traveling wave moves comes down to keeping its <strong>phase argument</strong> constant as time <span class="math-inline">t</span> increases. For a sinusoidal wave moving along the <span class="math-inline">x</span>-axis with phase speed <span class="math-inline">u</span> (written in wave-number form <span class="math-inline">k(x &mp; ut)</span>):
+      </p>
+      <ul>
+        <li>
+          <strong>Right-traveling wave (<span class="math-inline">x &minus; ut</span>):</strong><br />
+          <div class="math-block">y&#8321;(x, t) = A sin(k(x &minus; ut))</div><br />
+          To track a specific crest where the phase equals a constant <span class="math-inline">C</span> (say, <span class="math-inline">x &minus; ut = C</span>), solving for position gives <span class="math-inline">x = C + ut</span>. As <span class="math-inline">t</span> increases, <span class="math-inline">x</span> must <strong>increase</strong> to keep the argument unchanged&mdash;shifting the wave to the right.
+        </li>
+        <li>
+          <strong>Left-traveling wave (<span class="math-inline">x + ut</span>):</strong><br />
+          <div class="math-block amber">y&#8322;(x, t) = A sin(k(x + ut))</div><br />
+          Keeping the same crest fixed (<span class="math-inline">x + ut = C</span>) gives <span class="math-inline">x = C &minus; ut</span>. As <span class="math-inline">t</span> increases, <span class="math-inline">x</span> must <strong>decrease</strong> to compensate&mdash;shifting the wave to the left.
+        </li>
+      </ul>
+      <p>
+        Use the simulation below to watch both waves evolve in time on separate axes, track a highlighted phase crest on each curve, and flip the sign of <span class="math-inline">u</span> on the bottom wave to switch its propagation direction.
+      </p>
+    </section>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Playback</label>
+        <div class="btn-row">
+          <button id="playBtn" class="active">Pause</button>
+          <button id="resetBtn">Reset t = 0</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Time t <span class="val" id="tVal">0.00 s</span></label>
+        <input type="range" id="timeSlider" min="0" max="12.566" step="0.01" value="0" />
+      </div>
+
+      <div class="control-group">
+        <label>Wave Speed |u| <span class="val" id="uVal">1.00 rad/s</span></label>
+        <input type="range" id="uSlider" min="0.5" max="2.5" step="0.1" value="1.0" />
+      </div>
+
+      <div class="control-group">
+        <label>Bottom Wave Argument Sign</label>
+        <div class="btn-row">
+          <button id="signPlusBtn" class="active">x + ut (Left)</button>
+          <button id="signMinusBtn">x &minus; ut (Right)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="plot-card">
+      <div class="plot-header">
+        <span class="eq-badge eq-top">y&#8321;(x, t) = sin(x &minus; ut) &rarr; Right-Traveling</span>
+        <span class="phase-readout" id="topReadout">Crest (&phi; = &pi;/2): x&#8321; = 1.57 | x&#8321; &minus; ut = <strong>1.57</strong></span>
+      </div>
+      <canvas id="topCanvas" width="860" height="195"></canvas>
+    </div>
+
+    <div class="plot-card">
+      <div class="plot-header">
+        <span class="eq-badge eq-bottom" id="bottomEq">y&#8322;(x, t) = sin(x + ut) &larr; Left-Traveling</span>
+        <span class="phase-readout" id="bottomReadout">Crest (&phi; = &pi;/2): x&#8322; = 1.57 | x&#8322; + ut = <strong>1.57</strong></span>
+      </div>
+      <canvas id="bottomCanvas" width="860" height="195"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const topCanvas = document.getElementById("topCanvas");
+    const bottomCanvas = document.getElementById("bottomCanvas");
+    const topCtx = topCanvas.getContext("2d");
+    const bottomCtx = bottomCanvas.getContext("2d");
+
+    const playBtn = document.getElementById("playBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const timeSlider = document.getElementById("timeSlider");
+    const uSlider = document.getElementById("uSlider");
+    const signPlusBtn = document.getElementById("signPlusBtn");
+    const signMinusBtn = document.getElementById("signMinusBtn");
+
+    const tVal = document.getElementById("tVal");
+    const uVal = document.getElementById("uVal");
+    const bottomEq = document.getElementById("bottomEq");
+    const topReadout = document.getElementById("topReadout");
+    const bottomReadout = document.getElementById("bottomReadout");
+
+    let t = 0;
+    let u = 1.0;
+    let bottomSign = 1;
+    let playing = true;
+    let lastTimestamp = null;
+
+    const X_MAX = 4 * Math.PI;
+    const TWO_PI = 2 * Math.PI;
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function drawWave(ctx, sign, color) {
+      const w = ctx.canvas.width;
+      const h = ctx.canvas.height;
+      const padL = 44;
+      const padR = 20;
+      const padY = 24;
+      const plotW = w - padL - padR;
+      const midY = h / 2;
+      const ampPx = (h / 2) - padY;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let m = 0; m <= 4; m++) {
+        const gx = padL + (m / 4) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(gx, 10);
+        ctx.lineTo(gx, h - 10);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        const tickLabels = ["0", "π", "2π", "3π", "4π"];
+        ctx.fillText(tickLabels[m], gx, h - 4);
+      }
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(padL + plotW, midY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.textAlign = "right";
+      ctx.fillText("+1", padL - 8, midY - ampPx + 4);
+      ctx.fillText("0", padL - 8, midY + 4);
+      ctx.fillText("-1", padL - 8, midY + ampPx + 4);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      const samples = 400;
+      for (let i = 0; i <= samples; i++) {
+        const x = (i / samples) * X_MAX;
+        const y = Math.sin(x + sign * u * t);
+        const px = padL + (x / X_MAX) * plotW;
+        const py = midY - y * ampPx;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const rawCrestX = (Math.PI / 2) - sign * u * t;
+      const wrappedCrestX = mod(rawCrestX, X_MAX);
+      const crestPx = padL + (wrappedCrestX / X_MAX) * plotW;
+      const crestPy = midY - ampPx;
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(crestPx, midY);
+      ctx.lineTo(crestPx, crestPy);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(crestPx, crestPy, 6, 0, TWO_PI);
+      ctx.fill();
+      ctx.strokeStyle = "#0b1120";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const dir = -sign;
+      const arrowLen = 28;
+      const startX = crestPx + dir * 12;
+      const endX = startX + dir * arrowLen;
+      if (endX > padL + 6 && endX < padL + plotW - 6) {
+        ctx.strokeStyle = "#10b981";
+        ctx.fillStyle = "#10b981";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(startX, crestPy);
+        ctx.lineTo(endX, crestPy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(endX, crestPy);
+        ctx.lineTo(endX - dir * 7, crestPy - 4);
+        ctx.lineTo(endX - dir * 7, crestPy + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      return wrappedCrestX;
+    }
+
+    function updateUI() {
+      tVal.textContent = t.toFixed(2) + " s";
+      uVal.textContent = u.toFixed(2) + " rad/s";
+      timeSlider.value = mod(t, 12.566).toFixed(2);
+
+      const x1 = drawWave(topCtx, -1, "#38bdf8");
+      const phase1 = mod(x1 - u * t, TWO_PI);
+      topReadout.innerHTML =
+        `Crest (&phi; = &pi;/2): x&#8321; = ${x1.toFixed(2)} | (x&#8321; &minus; ut) mod 2&pi; = <strong>${phase1.toFixed(2)}</strong>`;
+
+      const x2 = drawWave(bottomCtx, bottomSign, "#f59e0b");
+      const phase2 = mod(x2 + bottomSign * u * t, TWO_PI);
+      const opSymbol = bottomSign > 0 ? "+" : "&minus;";
+      bottomReadout.innerHTML =
+        `Crest (&phi; = &pi;/2): x&#8322; = ${x2.toFixed(2)} | (x&#8322; ${opSymbol} ut) mod 2&pi; = <strong>${phase2.toFixed(2)}</strong>`;
+    }
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (playing) {
+        t += dt;
+        updateUI();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      playBtn.classList.toggle("active", playing);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      t = 0;
+      updateUI();
+    });
+
+    timeSlider.addEventListener("input", (e) => {
+      playing = false;
+      playBtn.textContent = "Play";
+      playBtn.classList.remove("active");
+      t = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    uSlider.addEventListener("input", (e) => {
+      u = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    signPlusBtn.addEventListener("click", () => {
+      bottomSign = 1;
+      signPlusBtn.classList.add("active");
+      signMinusBtn.classList.remove("active");
+      bottomEq.innerHTML = "y&#8322;(x, t) = sin(x + ut) &larr; Left-Traveling";
+      updateUI();
+    });
+
+    signMinusBtn.addEventListener("click", () => {
+      bottomSign = -1;
+      signMinusBtn.classList.add("active");
+      signPlusBtn.classList.remove("active");
+      bottomEq.innerHTML = "y&#8322;(x, t) = sin(x &minus; ut) &rarr; Right-Traveling";
+      updateUI();
+    });
+
+    updateUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
